@@ -3,8 +3,8 @@
 const LOCAL_API = "http://localhost:8787";
 const TEST_KEY = "1x00000000000000000000AA"; // Cloudflare's always-passes test key
 
-const SIGNUP_API = LOCAL_API; // e.g. https://freegamesmail-signup.<account>.workers.dev
-const TURNSTILE_SITE_KEY = TEST_KEY;
+const SIGNUP_API = "https://freegamesmail-signup.erindhoxha.workers.dev";
+const TURNSTILE_SITE_KEY = "0x4AAAAAAGt6dxliX4mhqfJC";
 
 const ready = SIGNUP_API !== LOCAL_API && TURNSTILE_SITE_KEY !== TEST_KEY;
 
