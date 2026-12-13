@@ -91,6 +91,21 @@ table { width: 100%; border-collapse: collapse; font-size: 15px; }
 th, td { padding: 10px 12px 10px 0; border-bottom: 1px solid #1f2a44; text-align: left; vertical-align: top; }
 th { color: #d5dce6; font-weight: 600; }
 th small { color: #98a4b6; font-weight: 400; }
+/* Store comparison: equal columns in each store's card colours. */
+.compare { margin: 20px 0; border: 1px solid #1f2a44; border-radius: 12px; overflow: hidden; }
+.compare table { table-layout: fixed; line-height: 1.4; }
+.compare th, .compare td { padding: 14px 16px; }
+.compare tr > :first-child { width: 22%; }
+.compare tbody tr:last-child > * { border-bottom: 0; }
+.compare .epic { --link: #6ea8ff; background: #111a2e; }
+.compare .steam, .compare .gog { border-bottom-color: var(--line); }
+.compare .steam { --line: #2a475e; }
+.compare .gog { --line: #3b2f4d; }
+.compare td { color: #bcc6d4; }
+.compare td strong { color: var(--link); font-weight: 600; }
+.compare thead tr th { border-top: 3px solid var(--link); color: #f1f4f8; font-size: 16px; }
+.compare thead span { display: flex; align-items: center; gap: 8px; }
+.compare svg { flex: none; width: 16px; height: 20px; }
 .bars th { width: 150px; }
 .bar { display: inline-block; height: 12px; margin-right: 8px; border-radius: 0 3px 3px 0; background: #2f6fe0; }
 
@@ -122,6 +137,13 @@ footer p { grid-column: 1 / -1; }
   .cards { grid-template-columns: minmax(0, 1fr); gap: 28px; margin: 36px 0 40px; }
 }
 @media (max-width: 560px) {
+  /* The question gets its own line above the three answers, so nothing scrolls sideways. */
+  .compare table, .compare thead, .compare tbody { display: block; }
+  .compare tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .compare thead td { display: none; }
+  .compare tbody th { grid-column: 1 / -1; width: auto; padding: 10px 12px; border-bottom: 0; background: #0e1424; font-size: 14px; }
+  .compare tr > :first-child { width: auto; }
+  .compare td, .compare thead th { padding: 10px 12px; border-bottom: 0; font-size: 14px; overflow-wrap: anywhere; }
   .links { width: 100%; margin-left: -8px; gap: 0; }
   .links a { padding: 6px 8px; font-size: 14px; }
   .links .cta { margin-left: auto; }

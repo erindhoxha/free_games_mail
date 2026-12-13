@@ -56,15 +56,21 @@ const liveList = (store, live) =>
           </ul>`
     : `<p>${store.none}</p>`;
 
-const COMPARISON = `<div class="table"><table>
-          <thead><tr><td></td><th scope="col">Epic Games Store</th><th scope="col">Steam</th><th scope="col">GOG</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">How often</th><td>Every week</td><td>At random</td><td>At random</td></tr>
-            <tr><th scope="row">Day</th><td>Thursday, 11 AM Eastern</td><td>No fixed day</td><td>No fixed day</td></tr>
-            <tr><th scope="row">Time to claim</th><td>Usually a week, or a day in the holidays</td><td>Often a day or two</td><td>Usually a few days</td></tr>
-            <tr><th scope="row">Who picks the game</th><td>Epic</td><td>The game's publisher</td><td>GOG</td></tr>
-            <tr><th scope="row">Free weekends</th><td>Rare</td><td>Common</td><td>Rare</td></tr>
-            <tr><th scope="row">DRM</th><td>Depends on the game</td><td>Depends on the game</td><td>None</td></tr>
+// Each row: the question, then the Epic, Steam and GOG answers. A * marks the answer that sets a
+// store apart, which gets that store's colour. The roles keep it a table for screen readers when
+// the phone layout changes its display.
+const COMPARISON_ROWS = [
+  ["How often", "*Every week", "At random", "At random"],
+  ["Day", "*Thursday, 11 AM Eastern", "No fixed day", "No fixed day"],
+  ["Time to claim", "Usually a week, or a day in the holidays", "Often a day or two", "Usually a few days"],
+  ["Who picks the game", "Epic", "The game's publisher", "GOG"],
+  ["Free weekends", "Rare", "*Common", "Rare"],
+  ["DRM", "Depends on the game", "Depends on the game", "*None"],
+];
+const COMPARISON = `<div class="table compare"><table role="table">
+          <thead role="rowgroup"><tr role="row"><td role="cell"></td>${STORES.map((s) => `<th scope="col" role="columnheader" class="${s.id}"><span><svg viewBox="110 80 292 352" aria-hidden="true">${s.letter}</svg>${s.short}</span></th>`).join("")}</tr></thead>
+          <tbody role="rowgroup">${COMPARISON_ROWS.map(([label, ...answers]) => `
+            <tr role="row"><th scope="row" role="rowheader">${label}</th>${answers.map((a, i) => `<td role="cell" class="${STORES[i].id}">${a.startsWith("*") ? `<strong>${a.slice(1)}</strong>` : a}</td>`).join("")}</tr>`).join("")}
           </tbody>
         </table></div>`;
 
