@@ -147,7 +147,7 @@ footer { border-top: 1px solid #1f2a44; font-size: 14px; }
 footer > div { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 24px 64px; max-width: 1120px; margin: 0 auto; padding: 32px 16px 40px; }
 footer ul { list-style: none; }
 footer li + li { margin-top: 6px; }
-footer p { grid-column: 1 / -1; }
+footer p, footer .coffee { grid-column: 1 / -1; }
 
 @media (max-width: 860px) {
   main { padding-top: 32px; }

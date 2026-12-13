@@ -13,6 +13,13 @@ const NAV = [
   ["how-to-claim-free-games", "How to claim"],
 ];
 
+// The same Buy Me a Coffee button as on the three newsletter sites, also only on the home page.
+// The script writes the button where it stands, so it can't be deferred.
+const COFFEE = `        <div class="coffee">
+          <script src="https://cdnjs.buymeacoffee.com/1.0.0/button.prod.min.js" data-name="bmc-button" data-slug="erindhoxha" data-color="#FFDD00" data-emoji="" data-font="Cookie" data-text="Buy me a coffee" data-outline-color="#000000" data-font-color="#000000" data-coffee-color="#ffffff"></script>
+        </div>
+`;
+
 // page.faq is [question, answer HTML] pairs: shown on the page and repeated as structured data.
 const faqHtml = (faq) =>
   `<section class="text">
@@ -106,7 +113,7 @@ function layout(page, pages) {
           <li><a href="/privacy-policy">Privacy</a></li>
           <li><a href="https://www.reddit.com/user/omfgshelly/">Message us on Reddit</a></li>
         </ul>
-        <p>Not affiliated with Epic Games, Valve or GOG. Their names are trademarks of their owners.</p>
+${page.slug === "" ? COFFEE : ""}        <p>Not affiliated with Epic Games, Valve or GOG. Their names are trademarks of their owners.</p>
       </div>
     </footer>${page.script || ""}
     <script type="application/ld+json">${structuredData(page)}</script>
