@@ -1,0 +1,12 @@
+{
+  "name": "free_games_mail",
+  "version": "1.0.0",
+  "description": "One page for Epic, Steam and GOG Free Games Mail: what's free now and a signup for each",
+  "scripts": {
+    "build": "node build.js",
+    "test": "node --test worker/index.test.mjs",
+    "site:dev": "npx -y serve@14.2.4 docs -l 8766",
+    "signup:dev": "node worker/dev.mjs"
+  },
+  "license": "ISC"
+}

@@ -1,0 +1,129 @@
+/* Page: the navy of epicfreegamesmail.com. Each card uses the background, link and text colours
+   of its own site. */
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: #0e1424;
+  color: #98a4b6;
+  font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+main { max-width: 1120px; margin: 0 auto; padding: 56px 16px 40px; }
+h1, h2, h3, p, ul { margin: 0; padding: 0; }
+h1, h2, h3, strong { color: #d5dce6; }
+a { color: #6ea8ff; }
+a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; border-radius: 4px; }
+.intro { max-width: 620px; }
+h1 { font-size: 36px; line-height: 1.15; letter-spacing: -0.025em; margin-bottom: 12px; }
+
+[hidden] { display: none !important; }
+.signup { max-width: 620px; margin-top: 28px; padding: 20px; background: #111a2e; border: 1px solid #1f2a44; border-radius: 12px; }
+.signup label { color: #d5dce6; font-weight: 600; }
+.field { display: flex; gap: 8px; margin: 6px 0 12px; }
+.field input { flex: 1; min-width: 0; padding: 10px 12px; border: 1px solid #5d6b85; border-radius: 8px; background: #0e1424; color: #d5dce6; font: inherit; }
+input:focus-visible, button:focus-visible { outline: 2px solid #6ea8ff; outline-offset: 2px; }
+[tabindex="-1"]:focus { outline: none; }
+[role="status"] { color: #d5dce6; }
+[role="status"]:not(:empty) { margin: 8px 0; }
+.signup .picked { color: #d5dce6; }
+.small { font-size: 14px; }
+
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 40px 0 56px; }
+.card { --link: #6ea8ff; background: #111a2e; border: 1px solid #1f2a44; border-radius: 12px; padding: 20px; }
+.steam { --link: #66c0f4; background: #1b2838; border-color: #2a475e; color: #aebbc7; }
+.gog { --link: #c39bff; background: #1f1929; border-color: #3b2f4d; color: #bdb3cb; }
+/* The whole card toggles its checkbox: the label is stretched over it, and links sit on top. */
+.card { position: relative; }
+.card label { cursor: pointer; }
+.card h2 label::after { content: ""; position: absolute; inset: 0; border-radius: 12px; }
+.card:not(:has(:checked)) { background: transparent; }
+.card:not(:has(:checked)):hover { border-color: #5d6b85; }
+.card:has(:checked) { border-color: var(--link); box-shadow: 0 0 0 1px var(--link), 0 8px 28px -12px var(--link); }
+.card:has(:focus-visible[type="checkbox"]) { outline: 2px solid #fff; outline-offset: 3px; }
+.card:has(:disabled) label { cursor: default; }
+.pick input { appearance: none; display: grid; width: 18px; height: 18px; margin: 0; border: 2px solid #5d6b85; border-radius: 50%; outline: none; }
+.pick input:checked { border-color: #0e1424; background: #0e1424; }
+.pick input::before { content: ""; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23fff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 10.5l4 4L16 6'/%3E%3C/svg%3E") center / 100%; transform: scale(0) rotate(-45deg); }
+.pick input:checked::before { transform: none; }
+.card, .pick, .pick span, .pick input { transition: background-color 0.25s, border-color 0.25s, box-shadow 0.25s, color 0.25s, opacity 0.2s, transform 0.3s cubic-bezier(0.3, 1.8, 0.5, 1); }
+.pick input::before { transition: transform 0.3s cubic-bezier(0.3, 1.8, 0.5, 1); }
+@media (prefers-reduced-motion: reduce) {
+  .card, .pick, .pick span, .pick input, .pick input::before { transition: none; }
+}
+.card a { position: relative; z-index: 1; color: var(--link); }
+.free-tile { position: absolute; top: -15px; left: 14px; padding: 4px 10px; background: #ffd24a; color: #1d1600; font-size: 15px; line-height: 1.3; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; transform: rotate(-7deg); box-shadow: 0 3px 8px rgba(0, 0, 0, 0.4); }
+/* The badge on the top edge: solid when selected, an outline when not. Both words share one
+   grid cell, so the badge keeps its size. Its checkbox is the real control. */
+.card .pick { position: absolute; z-index: 1; top: -16px; right: 14px; display: grid; grid-template-columns: 18px auto; align-items: center; gap: 0 6px; padding: 4px 12px 4px 7px; border: 2px solid #5d6b85; border-radius: 99px; background: #0e1424; color: #d5dce6; font-size: 14px; font-weight: 700; user-select: none; }
+.card:has(:checked) .pick { border-color: var(--link); background: var(--link); color: #0e1424; box-shadow: 0 3px 12px rgba(0, 0, 0, 0.45); transform: scale(1.06); }
+.pick span { grid-area: 1 / 2; }
+.pick .on, .card:has(:checked) .off { opacity: 0; transform: translateY(6px); }
+.card:has(:checked) .on { opacity: 1; transform: none; }
+.card header { margin-top: 4px; display: flex; align-items: center; gap: 10px; }
+.card svg { width: 20px; height: 24px; color: #f1f4f8; }
+.card h2 { font-size: 20px; }
+.card .when { margin: 8px 0; color: #d5dce6; font-weight: 600; }
+.card h3 { margin: 20px 0 8px; font-size: 16px; }
+
+.games { list-style: none; }
+.games a { display: flex; align-items: center; gap: 12px; padding: 8px 0; text-decoration: none; }
+.games a:hover strong { text-decoration: underline; }
+.games a > span:last-child { min-width: 0; }
+.games strong, .games small { display: block; }
+.games strong { line-height: 1.3; overflow-wrap: anywhere; }
+.games small { font-size: 14px; color: #98a4b6; }
+.thumb { flex: none; width: 88px; height: 48px; border-radius: 6px; overflow: hidden; background: rgba(255, 255, 255, 0.06); }
+.thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.more { display: inline-block; margin-top: 12px; }
+
+.text { max-width: 720px; margin-top: 40px; }
+.text h2, .signup-note h2 { font-size: 22px; line-height: 1.3; margin: 32px 0 8px; }
+.text > h2:first-child { margin-top: 0; }
+.text h3 { margin: 16px 0 4px; font-size: 16px; }
+.text p + p, .text .table + p { margin-top: 12px; }
+.text ul:not(.games), .text ol { margin: 8px 0 12px; padding-left: 22px; }
+.text li + li { margin-top: 4px; }
+.text .games { margin: 8px 0; }
+.games div { display: flex; align-items: center; gap: 12px; padding: 8px 0; }
+
+.table { overflow-x: auto; margin-top: 12px; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; }
+th, td { padding: 10px 12px 10px 0; border-bottom: 1px solid #1f2a44; text-align: left; vertical-align: top; }
+th { color: #d5dce6; font-weight: 600; }
+th small { color: #98a4b6; font-weight: 400; }
+.bars th { width: 150px; }
+.bar { display: inline-block; height: 12px; margin-right: 8px; border-radius: 0 3px 3px 0; background: #2f6fe0; }
+
+.signup-note { max-width: 720px; margin-top: 48px; padding: 20px; background: #111a2e; border: 1px solid #1f2a44; border-radius: 12px; }
+.signup-note h2 { margin-top: 0; }
+.button { display: inline-block; margin-top: 12px; border: 0; font: inherit; cursor: pointer; padding: 9px 16px; border-radius: 8px; background: #2f6fe0; color: #fff; font-weight: 600; text-decoration: none; }
+.field .button { margin-top: 0; }
+.button:disabled { opacity: 0.6; cursor: default; }
+.button:hover, .site-nav .cta:hover { background: #2a63c9; color: #fff; }
+
+.site-nav { border-bottom: 1px solid #1f2a44; }
+.site-nav > div { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; max-width: 1120px; margin: 0 auto; padding: 12px 16px; }
+.site-nav a { color: #98a4b6; font-size: 15px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.site-nav .brand { display: flex; align-items: center; gap: 8px; color: #d5dce6; font-weight: 700; }
+.links { display: flex; align-items: center; gap: 4px; }
+.links a { padding: 6px 10px; border-radius: 6px; }
+.links a:hover, .links a[aria-current] { background: #17223a; color: #d5dce6; }
+.site-nav .cta { background: #2f6fe0; color: #fff; }
+
+footer { border-top: 1px solid #1f2a44; font-size: 14px; }
+footer > div { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 24px 64px; max-width: 1120px; margin: 0 auto; padding: 32px 16px 40px; }
+footer ul { list-style: none; }
+footer li + li { margin-top: 6px; }
+footer p { grid-column: 1 / -1; }
+
+@media (max-width: 860px) {
+  main { padding-top: 32px; }
+  h1 { font-size: 30px; }
+  .cards { grid-template-columns: minmax(0, 1fr); gap: 28px; margin: 36px 0 40px; }
+}
+@media (max-width: 560px) {
+  .links { width: 100%; margin-left: -8px; gap: 0; }
+  .links a { padding: 6px 8px; font-size: 14px; }
+  .links .cta { margin-left: auto; }
+  footer > div { grid-template-columns: 1fr; }
+}

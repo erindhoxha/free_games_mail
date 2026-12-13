@@ -1,0 +1,17 @@
+name = "freegamesmail-signup"
+main = "index.js"
+compatibility_date = "2026-06-01"
+
+[vars]
+SITE = "https://freegamesmail.com"
+# The domain must be verified as a sender in Mailjet (SPF and DKIM).
+FROM_EMAIL = "hello@freegamesmail.com"
+
+[observability]
+enabled = true
+
+# 5 signups a minute per IP address, and per email address.
+[[ratelimits]]
+name = "LIMITER"
+namespace_id = "1001"
+simple = { limit = 5, period = 60 }

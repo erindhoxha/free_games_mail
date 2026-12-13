@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Navy with a bold "F", the same size and weight as the "E" of Epic Free Games Mail. -->
+  <rect width="512" height="512" fill="#0E1424"/>
+  <path fill="#F1F4F8" d="M156 112h216v64H240v56h112v64H240v104h-84z"/>
+</svg>

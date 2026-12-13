@@ -1,0 +1,21 @@
+# Free Games Mail
+
+> Free email newsletters for the paid games that Epic, Steam and GOG give away, and a list of what's free right now. Pick one store or all three.
+
+## Pages
+
+- [Home](https://freegamesmail.com/): See which games are free on Epic, Steam and GOG right now, and get an email when new ones drop. Pick one store or all three. Free, no spam.
+- [Free PC games right now](https://freegamesmail.com/free-games): Every paid PC game that's free right now on the Epic Games Store, Steam and GOG, plus the giveaways and free weekends that ended recently.
+- [When games go free](https://freegamesmail.com/when-are-games-free): Epic gives away games every Thursday at 11 AM Eastern. Steam and GOG have no fixed day. Here's when to look, and how long you get to claim each one.
+- [How to claim free games](https://freegamesmail.com/how-to-claim-free-games): Step by step: how to add a free game to your Epic, Steam or GOG library before the offer ends. You don't need to install it to keep it.
+- [Free to keep or free weekend?](https://freegamesmail.com/free-to-keep-vs-free-weekend): A free-to-keep game stays in your library for good. A free weekend lets you play for a few days. How to tell which one you're looking at on Steam.
+- [Epic vs Steam vs GOG](https://freegamesmail.com/epic-vs-steam-vs-gog): Epic gives away the most games, Steam has free weekends, and GOG's are DRM-free. How the free games on the three stores compare.
+- [Epic free games statistics](https://freegamesmail.com/epic-free-games-statistics): How many games has Epic given away? 732 giveaways since December 2018, by year, plus the games that have been free most often.
+- [About](https://freegamesmail.com/about): What Free Games Mail is, where its list of free Epic, Steam and GOG games comes from, and how the three newsletters work.
+- [Privacy](https://freegamesmail.com/privacy-policy): What happens to your email address when you sign up through Free Games Mail, and which other services this site loads.
+
+## Newsletters
+
+- [Epic Free Games Mail](https://epicfreegamesmail.com/llms.txt)
+- [Steam Free Games Mail](https://steamfreegamesmail.com/llms.txt)
+- [GOG Free Games Mail](https://gogfreegamesmail.com/llms.txt)
