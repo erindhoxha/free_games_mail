@@ -8,7 +8,7 @@ const strip = (html) => html.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim()
 const urlOf = (page) => `${SITE}/${page.slug}`;
 
 const NAV = [
-  ["free-games", "Free now"],
+  ["free-games", "Free games"],
   ["when-are-games-free", "Schedule"],
   ["how-to-claim-free-games", "How to claim"],
 ];
@@ -24,7 +24,8 @@ const faqHtml = (faq) =>
 function structuredData(page) {
   const url = urlOf(page);
   const graph = [
-    { "@type": "WebSite", "@id": `${SITE}/#website`, name: "Free Games Mail", url: `${SITE}/`, inLanguage: "en" },
+    { "@type": "WebSite", "@id": `${SITE}/#website`, name: "Free Games Mail", url: `${SITE}/`, inLanguage: "en", publisher: { "@id": `${SITE}/#organization` } },
+    { "@type": "Organization", "@id": `${SITE}/#organization`, name: "Free Games Mail", url: `${SITE}/`, logo: `${SITE}/apple-touch-icon.png` },
     { "@type": "WebPage", "@id": url, url, name: page.title, description: page.description, inLanguage: "en", isPartOf: { "@id": `${SITE}/#website` } },
   ];
   if (page.slug)

@@ -85,17 +85,17 @@ function home({ live }) {
           </header>
           <p class="when">${s.when}</p>
           <p>${s.desc}</p>
-          <h3>Free on ${s.short} now</h3>
+          <h3>Free ${s.short} games right now</h3>
           ${liveList(s, live[s.id])}
           <a class="more" href="${s.site}/free-games">All ${s.short} giveaways</a>
         </article>`).join("");
   return {
     slug: "", name: "Home",
-    title: "Free Games Mail: Free Epic, Steam and GOG Games by Email",
+    title: "Free Games on Epic, Steam and GOG by Email | Free Games Mail",
     description: "See which games are free on Epic, Steam and GOG right now, and get an email when new ones drop. Pick one store or all three. Free, no spam.",
     body: `<div class="intro">
-        <h1>Free Games Mail</h1>
-        <p>Epic, Steam and GOG all give away paid games. Get an email when they do. Pick one store or all three: each is its own newsletter, so you can leave one and keep the others.</p>
+        <h1>Free games on Epic, Steam and GOG</h1>
+        <p>All three stores give away paid games. Free Games Mail emails you when they do. Pick one store or all three: each is its own newsletter, so you can leave one and keep the others.</p>
       </div>
       <section class="signup" id="subscribe" aria-label="Sign up">
         <form id="signup-form" action="${SIGNUP_API}/subscribe" method="post">
@@ -142,6 +142,21 @@ function home({ live }) {
   };
 }
 
+// "A", "A and B" or "A, B and C"
+const names = (games) => {
+  const titles = games.map((g) => esc(g.title));
+  return titles.length > 1 ? `${titles.slice(0, -1).join(", ")} and ${titles[titles.length - 1]}` : titles[0] || "";
+};
+const steamAnswer = (games) => {
+  const keep = games.filter((g) => !g.weekend);
+  const weekend = games.filter((g) => g.weekend);
+  if (!games.length) return "Not at the moment. Steam giveaways come at random and often last only a day or two.";
+  return [
+    keep.length ? `Free to keep: ${names(keep)}.` : "There are none to keep at the moment.",
+    weekend.length ? `Free to play for a few days: ${names(weekend)}.` : "",
+  ].join(" ").trim();
+};
+
 function freeGames({ live, ended }) {
   return {
     slug: "free-games", name: "Free PC games right now",
@@ -152,16 +167,23 @@ function freeGames({ live, ended }) {
         <p>Paid games that are currently free on Epic, Steam and GOG. Games that are always free to play aren't listed.</p>
       </div>${STORES.map((s) => `
       <section class="text">
-        <h2>Free on ${s.name === "Epic Games Store" ? "the Epic Games Store" : s.name}</h2>
+        <h2>Free ${s.short} games right now</h2>
         ${liveList(s, live[s.id])}
+        <p><a href="${s.site}">More about free ${s.short} games</a></p>
       </section>`).join("")}
       <section class="text">
         <h2>Recently ended</h2>
         <p>Giveaways and free weekends from the last 30 days that are over.</p>
         <ul class="games">${ended.map((g) => row(g, `${g.store}, ${g.weekend ? "free weekend" : "free to keep"}, ${day(g.from) === day(g.to) ? day(g.from) : `${day(g.from)} to ${day(g.to)}`}`)).join("")}
         </ul>
-        <p>For older games, see the full lists: ${STORES.map((s) => `<a href="${s.site}/free-games">${s.short}</a>`).join(", ")}.</p>
+        <p>For older games, see every ${STORES.map((s) => `<a href="${s.site}/free-games">free ${s.short} game</a>`).join(", ")}.</p>
       </section>`,
+    faq: [
+      ["What free Epic games are there right now?", `${names(live.epic) || "None at the moment"}. Epic changes its free games every Thursday at 11 AM Eastern, and often daily around Christmas.`],
+      ["Are there any free Steam games right now?", steamAnswer(live.steam)],
+      ["Is GOG giving away a free game right now?", live.gog.length ? `Yes: ${names(live.gog)}. Claim it before the offer ends and it's yours to keep.` : "Not at the moment. GOG giveaways come at random and usually last a few days."],
+      ["Are these games really free?", `Yes. They're paid games you can get for nothing for a limited time. Free weekends are the exception: you can play, but not keep them. You need a free account on the store. <a href="/how-to-claim-free-games">How to claim them</a>.`],
+    ],
   };
 }
 

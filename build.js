@@ -98,12 +98,14 @@ async function main() {
     holiday: lastHoliday(epic, now),
   };
 
+  // For the sitemap: the pages that list games last changed when the newest game appeared.
+  const newest = [...epic, ...steam, ...gog].map((g) => g.from.slice(0, 10)).sort().pop();
   const pages = PAGES.map((page) => page(data));
   const listed = pages.filter((p) => !p.noindex);
   const files = pages.map((p) => [`${p.slug || "index"}.html`, layout(p, pages)]);
   files.push(["sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${listed.map((p) => `  <url><loc>${urlOf(p)}</loc></url>`).join("\n")}
+${listed.map((p) => `  <url><loc>${urlOf(p)}</loc>${["", "free-games"].includes(p.slug) ? `<lastmod>${newest}</lastmod>` : ""}</url>`).join("\n")}
 </urlset>
 `]);
   files.push(["llms.txt", `# Free Games Mail
