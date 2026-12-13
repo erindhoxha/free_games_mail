@@ -43,12 +43,17 @@ const STORES = [
   },
 ];
 
+const logo = (s) => `<svg viewBox="110 80 292 352" aria-hidden="true">${s.letter}</svg>`;
+
 function row(g, detail) {
   const image = g.image ? `<img src="${esc(g.image)}" alt="" loading="lazy" onerror="this.remove()" />` : "";
   const text = `<span class="thumb">${image}</span><span><strong>${esc(g.title)}</strong><small>${esc(detail)}</small></span>`;
   return `
             <li>${g.url ? `<a href="${esc(g.url)}" target="_blank" rel="noopener">${text}</a>` : `<div>${text}</div>`}</li>`;
 }
+// A game as a large picture with its name below, for the list page.
+const tile = (g) => `
+          <li><a href="${esc(g.url)}" target="_blank" rel="noopener"><span class="thumb">${g.image ? `<img src="${esc(g.image)}" alt="" loading="lazy" onerror="this.remove()" />` : ""}</span><strong>${esc(g.title)}</strong><small>${esc(liveDetail(g))}</small></a></li>`;
 const liveDetail = (g) => `${g.weekend ? "Free weekend" : "Free to keep"}${g.until ? `, until ${when(g.until)}` : ""}`;
 const liveList = (store, live) =>
   live.length
@@ -172,10 +177,14 @@ function freeGames({ live, ended }) {
         <h1>Free PC games right now</h1>
         <p>Paid games that are currently free on Epic, Steam and GOG. Games that are always free to play aren't listed.</p>
       </div>${STORES.map((s) => `
-      <section class="text">
-        <h2>Free ${s.short} games right now</h2>
-        ${liveList(s, live[s.id])}
-        <p><a href="${s.site}">More about free ${s.short} games</a></p>
+      <section class="store ${s.id}" id="${s.id}">
+        <header>
+          ${logo(s)}
+          <h2>Free ${s.short} games</h2>
+          <a href="${s.site}/free-games">All ${s.short} giveaways</a>
+        </header>
+        ${live[s.id].length ? `<ul class="tiles">${live[s.id].map(tile).join("")}
+        </ul>` : `<p>${s.none} <a href="/#subscribe">Get an email when there's one</a>.</p>`}
       </section>`).join("")}
       <section class="text">
         <h2>Recently ended</h2>
