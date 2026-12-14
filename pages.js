@@ -99,6 +99,7 @@ function home({ live }) {
           <h3>Free ${s.short} games right now</h3>
           ${liveList(s, live[s.id])}
           <a class="more" href="${s.site}/free-games">All ${s.short} giveaways</a>
+          <a class="visit" href="${s.site}">Visit ${s.mail}</a>
         </article>`).join("");
   return {
     slug: "", name: "Home",
