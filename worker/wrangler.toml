@@ -7,8 +7,7 @@ SITE = "https://freegamesmail.com"
 # The domain must be verified as a sender in Mailjet (SPF and DKIM).
 FROM_EMAIL = "hello@freegamesmail.com"
 
-# The newsletter sites whose forms use this service. Each must also be a hostname on the
-# Turnstile widget, and publish /welcome-email.json.
+# The newsletter sites whose backup form uses this service. Each has a /confirm page.
 [vars.STORE_SITES]
 epic = "https://epicfreegamesmail.com"
 steam = "https://steamfreegamesmail.com"

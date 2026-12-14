@@ -27,6 +27,7 @@ globalThis.fetch = async (url, init) => {
   if (url.endsWith("/welcome-email.json")) return realFetch(url, init);
   if (url.endsWith("/getcontactslists"))
     return Response.json({ Data: url.includes("returning") ? [{ ListID: 10597921, IsUnsub: true }] : [] });
+  if (url.includes("/REST/message?")) return Response.json({ Data: [] });
   const body = JSON.parse(init.body);
   if (url.endsWith("/send")) {
     const [message] = body.Messages;
