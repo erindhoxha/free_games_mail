@@ -11,7 +11,7 @@ const { default: worker } = await import("./index.js");
 const PORT = 8787;
 const env = {
   SITE: "http://localhost:8766", // where npm run site:dev serves the pages
-  STORE_SITES: "http://localhost:8771 http://localhost:8772 http://localhost:8773", // epic, steam, gog
+  STORE_SITES: { epic: "http://localhost:8771", steam: "http://localhost:8772", gog: "http://localhost:8773" },
   FROM_EMAIL: "test@example.com",
   SIGNING_SECRET: "local-only",
   MJ_APIKEY_PUBLIC: "fake",
@@ -20,8 +20,11 @@ const env = {
   LIMITER: { limit: async () => ({ success: true }) },
 };
 
-// Every request the worker makes ends here, so nothing can reach Mailjet.
+// Every request the worker makes ends here, so nothing can reach Mailjet. Only the newsletter
+// sites' welcome emails are really fetched, from localhost.
+const realFetch = globalThis.fetch;
 globalThis.fetch = async (url, init) => {
+  if (url.endsWith("/welcome-email.json")) return realFetch(url, init);
   if (url.endsWith("/getcontactslists"))
     return Response.json({ Data: url.includes("returning") ? [{ ListID: 10597921, IsUnsub: true }] : [] });
   const body = JSON.parse(init.body);

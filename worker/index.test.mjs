@@ -4,13 +4,14 @@ import assert from "node:assert/strict";
 import worker, { createToken, readToken } from "./index.js";
 
 const STEAM_SITE = "https://steamfreegamesmail.com";
-const env = { SITE: "https://freegamesmail.com", STORE_SITES: `https://epicfreegamesmail.com ${STEAM_SITE}`, FROM_EMAIL: "from@example.com", SIGNING_SECRET: "test", MJ_APIKEY_PUBLIC: "a", MJ_APIKEY_PRIVATE: "b", TURNSTILE_SECRET: "c", LIMITER: { limit: async () => ({ success: true }) } };
+const env = { SITE: "https://freegamesmail.com", STORE_SITES: { epic: "https://epicfreegamesmail.com", steam: STEAM_SITE }, FROM_EMAIL: "from@example.com", SIGNING_SECRET: "test", MJ_APIKEY_PUBLIC: "a", MJ_APIKEY_PRIVATE: "b", TURNSTILE_SECRET: "c", LIMITER: { limit: async () => ({ success: true }) } };
 const EPIC = 10422731, STEAM = 10597921, GOG = 10608265;
-let lists, emails, human, known, failing;
-test.beforeEach(() => { lists = []; emails = []; human = true; known = null; failing = ""; });
+let lists, emails, human, known, failing, file;
+test.beforeEach(() => { lists = []; emails = []; human = true; known = null; failing = ""; file = { html: '<a href="[[UNSUB_LINK_EN]]">', text: "Unsubscribe: [[UNSUB_LINK_EN]]", validUntil: null }; });
 globalThis.fetch = async (url, init) => {
   if (url.includes("turnstile")) return Response.json({ success: human });
   if (failing && url.includes(failing)) return Response.json({}, { status: 500 });
+  if (url === `${STEAM_SITE}/welcome-email.json`) return Response.json(file);
   if (url.endsWith("/getcontactslists")) return known ? Response.json({ Data: known }) : Response.json({}, { status: 404 });
   const body = JSON.parse(init.body);
   if (url.endsWith("/send")) emails.push(body.Messages[0]);
@@ -78,19 +79,43 @@ test("a failed signup is reported; a failed welcome email alone isn't", async ()
   assert.equal((await post("/subscribe", signup)).status, 502);
 });
 
-test("a newsletter site's form joins its list, and leaves the welcome email to that site", async () => {
-  const fromSteam = { ...signup, stores: ["steam"] };
-  const res = await post("/subscribe", fromSteam, env, { Origin: STEAM_SITE });
+const fromSteam = () => post("/subscribe", { ...signup, stores: ["steam"] }, env, { Origin: STEAM_SITE });
+
+test("a newsletter site's form joins its list and sends that site's welcome email", async () => {
+  const res = await fromSteam();
   assert.equal(res.status, 200);
   assert.equal(res.headers.get("Access-Control-Allow-Origin"), STEAM_SITE);
   assert.deepEqual(lists, [[STEAM, "addnoforce", who]]);
-  assert.equal(emails.length, 0);
-  // Someone who left before still needs the rejoin link, which only this service sends.
-  known = [{ ListID: STEAM, IsUnsub: true }];
+  assert.equal(emails.length, 1);
+  assert.equal(emails[0].Subject, "You're subscribed to Steam Free Games Mail");
+  assert.equal(emails[0].From.Email, "hello@steamfreegamesmail.com");
+  assert.ok(emails[0].HTMLPart.includes("/unsubscribe#") && !JSON.stringify(emails[0]).includes("[["));
   lists = [];
-  await post("/subscribe", fromSteam, env, { Origin: STEAM_SITE });
+  assert.equal((await post("/unsubscribe", { token: tokenIn("unsubscribe") })).status, 200);
+  assert.deepEqual(lists, [[STEAM, "unsub", who]]);
+});
+
+test("a newsletter site's signup still works when its welcome email can't be sent", async () => {
+  for (const broken of [{ ...file, validUntil: Date.now() - 1 }, { ...file, html: "no link" }, {}]) {
+    file = broken;
+    assert.equal((await fromSteam()).status, 200);
+  }
+  failing = "welcome-email.json";
+  assert.equal((await fromSteam()).status, 200);
+  assert.equal(lists.length, 4);
+  assert.equal(emails.length, 0); // their scheduled run sends it instead
+});
+
+test("on a newsletter site, someone who left gets only the rejoin link, and a subscriber nothing", async () => {
+  known = [{ ListID: STEAM, IsUnsub: true }];
+  await fromSteam();
   assert.equal(lists.length, 0);
+  assert.equal(emails.length, 1);
   assert.ok(tokenIn("rejoin") && !tokenIn("unsubscribe"));
+  emails = [];
+  known = [{ ListID: STEAM, IsUnsub: false }];
+  await fromSteam();
+  assert.equal(lists.length + emails.length, 0);
 });
 
 test("only the listed sites may call from a browser", async () => {

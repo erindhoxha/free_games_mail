@@ -3,18 +3,22 @@
 //                                                    sends a welcome email
 //   POST /unsubscribe  { token }                     the welcome email's "unsubscribe" link
 //   POST /rejoin       { token }                     its "rejoin" link, see subscribe()
-// The forms on the three newsletter sites (STORE_SITES) use /subscribe too. Those sites send their
-// own welcome email within about 10 minutes (send-welcome.js in their repos), so this doesn't.
+// The forms on the three newsletter sites (STORE_SITES) use /subscribe too. Their signups get that
+// site's own welcome email, see storeWelcome().
 // The links carry the address and stores, signed, so there's no database.
 // Settings are in wrangler.toml; secrets are listed in README.md.
 const LISTS = {
-  epic: { id: 10422731, name: "Epic Free Games Mail", when: "every Thursday, and often daily over the holidays" },
-  steam: { id: 10597921, name: "Steam Free Games Mail", when: "when a paid game goes free, at most once a day" },
-  gog: { id: 10608265, name: "GOG Free Games Mail", when: "when a paid game goes free, at most once a day" },
+  epic: { id: 10422731, name: "Epic Free Games Mail", when: "every Thursday, and often daily over the holidays", from: "hello@epicfreegamesmail.com", sender: "EFGM Newsletter", campaign: "efgm-welcome" },
+  steam: { id: 10597921, name: "Steam Free Games Mail", when: "when a paid game goes free, at most once a day", from: "hello@steamfreegamesmail.com", sender: "Steam Free Games Mail", campaign: "sfgm-welcome" },
+  gog: { id: 10608265, name: "GOG Free Games Mail", when: "when a paid game goes free, at most once a day", from: "hello@gogfreegamesmail.com", sender: "GOG Free Games Mail", campaign: "gfgm-welcome" },
 };
 const REJOIN_DAYS = 7;
 
-const storeSites = (env) => (env.STORE_SITES || "").split(/\s+/).filter(Boolean);
+// Which newsletter site a request came from ("epic", "steam", "gog"), if any.
+const storeAt = (env, request) => {
+  const origin = request.headers.get("Origin");
+  return Object.keys(env.STORE_SITES || {}).find((id) => env.STORE_SITES[id] === origin);
+};
 
 const encoder = new TextEncoder();
 const toBase64Url = (bytes) =>
@@ -87,7 +91,15 @@ async function subscribe(env, request) {
   for (const id of added) await setList(env, email, id, "addnoforce");
 
   // Already on every list: no email, so the form can't be used to flood a subscriber.
-  const welcomed = storeSites(env).includes(request.headers.get("Origin")) ? [] : added;
+  const store = storeAt(env, request);
+  if (store && added.includes(store)) {
+    try {
+      await mailjet(env, "v3.1/send", { Messages: [await storeWelcome(env, email, store)] });
+    } catch (err) {
+      console.error(err.message); // that site's scheduled send-welcome.js sends it instead
+    }
+  }
+  const welcomed = store ? [] : added;
   if (welcomed.length || left.length) {
     try {
       await mailjet(env, "v3.1/send", { Messages: [await welcome(env, email, welcomed, left)] });
@@ -98,6 +110,30 @@ async function subscribe(env, request) {
   }
   // The same answer in every case, so the form doesn't reveal who is subscribed.
   return [200, "ok"];
+}
+
+// The site publishes its welcome email as a file, with the games that are free right now
+// (welcome-email.json, built in its repo). Only the unsubscribe link is added here.
+// The subject and campaign must match that repo's send-welcome.js: that's how it knows this
+// person was welcomed, and how it finds clicks on the unsubscribe button some mail apps add.
+async function storeWelcome(env, email, store) {
+  const list = LISTS[store];
+  const res = await fetch(`${env.STORE_SITES[store]}/welcome-email.json`, { signal: AbortSignal.timeout(5000) });
+  if (!res.ok) throw new Error(`${store} welcome email: HTTP ${res.status}`);
+  const { html, text, validUntil } = await res.json();
+  if (validUntil && validUntil <= Date.now()) throw new Error(`${store} welcome email: a game in it has ended`);
+  const placeholder = "[[UNSUB_LINK_EN]]";
+  if (!html?.includes(placeholder) || !text?.includes(placeholder)) throw new Error(`${store} welcome email: no unsubscribe link`);
+  const unsubscribe = `${env.SITE}/unsubscribe#${await createToken(env, "unsubscribe", email, [store])}`;
+  return {
+    From: { Email: list.from, Name: list.sender },
+    To: [{ Email: email }],
+    Subject: `You're subscribed to ${list.name}`,
+    CustomCampaign: list.campaign,
+    TrackClicks: "disabled", // as in welcome()
+    TextPart: text.replaceAll(placeholder, unsubscribe),
+    HTMLPart: html.replaceAll(placeholder, unsubscribe),
+  };
 }
 
 async function welcome(env, email, added, left) {
@@ -146,8 +182,7 @@ const HANDLERS = {
 
 export default {
   async fetch(request, env) {
-    const origin = request.headers.get("Origin");
-    const allowed = storeSites(env).includes(origin) ? origin : env.SITE;
+    const allowed = env.STORE_SITES?.[storeAt(env, request)] || env.SITE;
     const headers = { "Access-Control-Allow-Origin": allowed, "Access-Control-Allow-Headers": "Content-Type", Vary: "Origin" };
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
     const handler = HANDLERS[new URL(request.url).pathname];
