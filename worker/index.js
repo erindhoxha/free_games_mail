@@ -3,6 +3,8 @@
 //                                                    sends a welcome email
 //   POST /unsubscribe  { token }                     the welcome email's "unsubscribe" link
 //   POST /rejoin       { token }                     its "rejoin" link, see subscribe()
+// The forms on the three newsletter sites (STORE_SITES) use /subscribe too. Those sites send their
+// own welcome email within about 10 minutes (send-welcome.js in their repos), so this doesn't.
 // The links carry the address and stores, signed, so there's no database.
 // Settings are in wrangler.toml; secrets are listed in README.md.
 const LISTS = {
@@ -11,6 +13,8 @@ const LISTS = {
   gog: { id: 10608265, name: "GOG Free Games Mail", when: "when a paid game goes free, at most once a day" },
 };
 const REJOIN_DAYS = 7;
+
+const storeSites = (env) => (env.STORE_SITES || "").split(/\s+/).filter(Boolean);
 
 const encoder = new TextEncoder();
 const toBase64Url = (bytes) =>
@@ -83,9 +87,10 @@ async function subscribe(env, request) {
   for (const id of added) await setList(env, email, id, "addnoforce");
 
   // Already on every list: no email, so the form can't be used to flood a subscriber.
-  if (added.length || left.length) {
+  const welcomed = storeSites(env).includes(request.headers.get("Origin")) ? [] : added;
+  if (welcomed.length || left.length) {
     try {
-      await mailjet(env, "v3.1/send", { Messages: [await welcome(env, email, added, left)] });
+      await mailjet(env, "v3.1/send", { Messages: [await welcome(env, email, welcomed, left)] });
     } catch (err) {
       if (left.length) throw err; // without the email they can't rejoin
       console.error(err.message); // they're subscribed, so the signup still worked
@@ -141,7 +146,9 @@ const HANDLERS = {
 
 export default {
   async fetch(request, env) {
-    const headers = { "Access-Control-Allow-Origin": env.SITE, "Access-Control-Allow-Headers": "Content-Type", Vary: "Origin" };
+    const origin = request.headers.get("Origin");
+    const allowed = storeSites(env).includes(origin) ? origin : env.SITE;
+    const headers = { "Access-Control-Allow-Origin": allowed, "Access-Control-Allow-Headers": "Content-Type", Vary: "Origin" };
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
     const handler = HANDLERS[new URL(request.url).pathname];
     if (!handler || request.method !== "POST") return new Response("Not found", { status: 404, headers });

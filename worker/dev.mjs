@@ -11,6 +11,7 @@ const { default: worker } = await import("./index.js");
 const PORT = 8787;
 const env = {
   SITE: "http://localhost:8766", // where npm run site:dev serves the pages
+  STORE_SITES: "http://localhost:8771 http://localhost:8772 http://localhost:8773", // epic, steam, gog
   FROM_EMAIL: "test@example.com",
   SIGNING_SECRET: "local-only",
   MJ_APIKEY_PUBLIC: "fake",
@@ -37,7 +38,7 @@ http
   .createServer(async (req, res) => {
     let body = "";
     for await (const chunk of req) body += chunk;
-    const response = await worker.fetch(new Request(`http://localhost:${PORT}${req.url}`, { method: req.method, body: body || undefined }), env);
+    const response = await worker.fetch(new Request(`http://localhost:${PORT}${req.url}`, { method: req.method, headers: req.headers, body: body || undefined }), env);
     res.writeHead(response.status, Object.fromEntries(response.headers));
     res.end(await response.text());
   })

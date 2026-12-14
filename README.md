@@ -16,6 +16,8 @@ npm run signup:dev # in a second terminal: a test signup service, so the form wo
 
 The form posts to `worker/index.js`, a Cloudflare Worker. It adds the address to the Mailjet list of each selected store straight away (single opt-in) and sends a welcome email with an unsubscribe link. Someone who unsubscribed before isn't added back: their email has a link to rejoin. Someone already on every list gets no email. There's no database: the links carry the address and stores, signed, so changing `SIGNING_SECRET` breaks links already sent. The Mailjet list IDs are at the top of the worker.
 
+The forms on the Epic, Steam and GOG sites (`signup.js` in their repos) use this worker too. `STORE_SITES` in `wrangler.toml` lists them, and each must be a hostname on the Turnstile widget. Those sites send their own welcome email, so the worker only emails their signups a rejoin link.
+
 To set it up (Wrangler needs Node 22):
 
 1. Verify `freegamesmail.com` as a sending domain in Mailjet and add its SPF and DKIM records.

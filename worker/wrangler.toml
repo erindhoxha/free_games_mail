@@ -4,6 +4,9 @@ compatibility_date = "2026-06-01"
 
 [vars]
 SITE = "https://freegamesmail.com"
+# The newsletter sites whose forms use this service, separated by spaces. Each must also be a
+# hostname on the Turnstile widget.
+STORE_SITES = "https://epicfreegamesmail.com https://steamfreegamesmail.com https://gogfreegamesmail.com"
 # The domain must be verified as a sender in Mailjet (SPF and DKIM).
 FROM_EMAIL = "hello@freegamesmail.com"
 

@@ -3,8 +3,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import worker, { createToken, readToken } from "./index.js";
 
-const env = { SITE: "https://freegamesmail.com", FROM_EMAIL: "from@example.com", SIGNING_SECRET: "test", MJ_APIKEY_PUBLIC: "a", MJ_APIKEY_PRIVATE: "b", TURNSTILE_SECRET: "c", LIMITER: { limit: async () => ({ success: true }) } };
-const EPIC = 10422731, GOG = 10608265;
+const STEAM_SITE = "https://steamfreegamesmail.com";
+const env = { SITE: "https://freegamesmail.com", STORE_SITES: `https://epicfreegamesmail.com ${STEAM_SITE}`, FROM_EMAIL: "from@example.com", SIGNING_SECRET: "test", MJ_APIKEY_PUBLIC: "a", MJ_APIKEY_PRIVATE: "b", TURNSTILE_SECRET: "c", LIMITER: { limit: async () => ({ success: true }) } };
+const EPIC = 10422731, STEAM = 10597921, GOG = 10608265;
 let lists, emails, human, known, failing;
 test.beforeEach(() => { lists = []; emails = []; human = true; known = null; failing = ""; });
 globalThis.fetch = async (url, init) => {
@@ -16,8 +17,8 @@ globalThis.fetch = async (url, init) => {
   else lists.push([Number(url.match(/contactslist\/(\d+)/)[1]), body.Action, body.Email]);
   return Response.json({});
 };
-const post = (path, body, e = env) =>
-  worker.fetch(new Request(`https://api.test${path}`, { method: "POST", body: JSON.stringify(body) }), e);
+const post = (path, body, e = env, headers = {}) =>
+  worker.fetch(new Request(`https://api.test${path}`, { method: "POST", headers, body: JSON.stringify(body) }), e);
 const signup = { email: "Player@Example.com ", stores: ["epic", "gog"], turnstile: "x" };
 const who = "player@example.com";
 const tokenIn = (action) => emails[0].TextPart.match(new RegExp(`${action}#(\\S+)`))?.[1];
@@ -75,4 +76,29 @@ test("a failed signup is reported; a failed welcome email alone isn't", async ()
   assert.equal((await post("/subscribe", signup)).status, 200);
   known = [{ ListID: GOG, IsUnsub: true }];
   assert.equal((await post("/subscribe", signup)).status, 502);
+});
+
+test("a newsletter site's form joins its list, and leaves the welcome email to that site", async () => {
+  const fromSteam = { ...signup, stores: ["steam"] };
+  const res = await post("/subscribe", fromSteam, env, { Origin: STEAM_SITE });
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get("Access-Control-Allow-Origin"), STEAM_SITE);
+  assert.deepEqual(lists, [[STEAM, "addnoforce", who]]);
+  assert.equal(emails.length, 0);
+  // Someone who left before still needs the rejoin link, which only this service sends.
+  known = [{ ListID: STEAM, IsUnsub: true }];
+  lists = [];
+  await post("/subscribe", fromSteam, env, { Origin: STEAM_SITE });
+  assert.equal(lists.length, 0);
+  assert.ok(tokenIn("rejoin") && !tokenIn("unsubscribe"));
+});
+
+test("only the listed sites may call from a browser", async () => {
+  const origin = async (site) => {
+    const preflight = new Request("https://api.test/subscribe", { method: "OPTIONS", headers: { Origin: site } });
+    return (await worker.fetch(preflight, env)).headers.get("Access-Control-Allow-Origin");
+  };
+  assert.equal(await origin(STEAM_SITE), STEAM_SITE);
+  for (const other of ["https://evil.example", "https://steamfreegamesmail.com.evil.example", "https://freegamesmail.com"])
+    assert.equal(await origin(other), "https://freegamesmail.com");
 });
