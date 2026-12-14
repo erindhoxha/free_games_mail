@@ -10,6 +10,21 @@
     }
   }
 
+  // Shows a spinner in the button while a request is on its way. Returns a function that ends it.
+  function showBusy(button, text) {
+    var label = button.textContent;
+    var spinner = document.createElement("span");
+    spinner.className = "spinner";
+    spinner.setAttribute("aria-hidden", "true");
+    button.disabled = true;
+    button.textContent = text;
+    button.insertBefore(spinner, button.firstChild);
+    return function () {
+      button.disabled = false;
+      button.textContent = label;
+    };
+  }
+
   var form = document.getElementById("signup-form");
   if (form) {
     var status = form.querySelector("[role=status]");
@@ -36,10 +51,10 @@
         return void (status.textContent = window.turnstile
           ? "The spam check is still running. Try again in a few seconds."
           : "The spam check didn't load, probably because of an ad blocker. Turn it off for this site and reload.");
-      button.disabled = true;
-      status.textContent = "Sending...";
+      var endBusy = showBusy(button, "Signing up...");
+      status.textContent = "";
       var result = await send(form.action, { email: data.get("email"), stores: stores, turnstile: turnstile });
-      button.disabled = false;
+      endBusy();
       if (result.ok) {
         var done = document.getElementById("signup-done");
         done.querySelector("strong").textContent = data.get("email");
@@ -60,10 +75,10 @@
     var linkButton = link.querySelector("button");
     var linkStatus = link.querySelector("[role=status]");
     linkButton.addEventListener("click", async function () {
-      linkButton.disabled = true;
-      linkStatus.textContent = "One moment...";
+      var endBusy = showBusy(linkButton, linkButton.dataset.busy);
+      linkStatus.textContent = "";
       var result = await send(link.dataset.api, { token: location.hash.slice(1) });
-      linkButton.disabled = false;
+      endBusy();
       if (!result.ok) return void (linkStatus.textContent = result.message);
       var done = document.getElementById("link-done");
       done.querySelectorAll("li").forEach(function (li) {

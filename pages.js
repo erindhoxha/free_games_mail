@@ -422,7 +422,7 @@ const linkPage = (slug, text) => () => ({
   body: `<div class="intro" id="link" data-api="${SIGNUP_API}/${slug}">
         <h1>${text.title}</h1>
         <p>${text.intro}</p>
-        <button class="button">${text.button}</button>
+        <button class="button" data-busy="${text.busy}">${text.button}</button>
         <p role="status"></p>
       </div>
       <div class="intro text" id="link-done" tabindex="-1" hidden>
@@ -436,11 +436,11 @@ const linkPage = (slug, text) => () => ({
   script: SIGNUP_SCRIPT,
 });
 const unsubscribePage = linkPage("unsubscribe", {
-  title: "Unsubscribe", intro: "This takes you off the newsletters in your welcome email.", button: "Unsubscribe",
+  title: "Unsubscribe", intro: "This takes you off the newsletters in your welcome email.", button: "Unsubscribe", busy: "Unsubscribing...",
   done: "You're unsubscribed", list: "You won't get these any more:", after: 'Changed your mind? <a href="/#subscribe">Sign up again</a>.',
 });
 const rejoinPage = linkPage("rejoin", {
-  title: "Rejoin", intro: "One click and you're back on the list.", button: "Rejoin",
+  title: "Rejoin", intro: "One click and you're back on the list.", button: "Rejoin", busy: "Rejoining...",
   done: "Welcome back", list: "You'll get:", after: `In the meantime, see <a href="/free-games">what's free right now</a>.`,
 });
 
