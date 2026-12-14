@@ -82,9 +82,9 @@ function layout(page, pages) {
   <body>
     <nav class="site-nav" aria-label="Main">
       <div>
-        <a class="brand" href="/"${page.slug === "" ? ' aria-current="page"' : ""}><img src="/favicon.svg" alt="" width="24" height="24" />Free Games Mail</a>
+        <a class="brand" href="/"${page.slug === "" ? ' aria-current="page"' : ""}><img src="/favicon.svg" alt="" width="24" height="24" /><span>Free Games Mail</span></a>
         <div class="links">${NAV.map(([slug, label]) => `
-          <a href="/${slug}"${page.slug === slug ? ' aria-current="page"' : ""}>${label}</a>`).join("")}
+          <a href="/${slug}"${slug === "how-to-claim-free-games" ? ' class="wide"' : ""}${page.slug === slug ? ' aria-current="page"' : ""}>${label}</a>`).join("")}
           <a class="cta" href="/#subscribe">Sign up</a>
         </div>
       </div>
