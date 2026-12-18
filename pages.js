@@ -129,9 +129,9 @@ function home({ live, given }) {
           <div class="cf-turnstile" data-sitekey="${TURNSTILE_SITE_KEY}" data-theme="dark" data-appearance="interaction-only"></div>
           <p role="status"></p>
           <ul class="numbers">
-            <li><strong>$${(Math.floor(given.value / 10) * 10).toLocaleString("en-US")}+</strong> in free games</li>
+            <li><strong>$${(Math.floor(given.value / 10) * 10).toLocaleString("en-US")}+</strong> <span class="long">in free games</span><span class="short">saved</span></li>
             <li><strong>${SUBSCRIBERS}</strong> subscribers</li>
-            <li><strong>${given.count}</strong> giveaways in 12 months</li>
+            <li><strong>${given.count}</strong> giveaways<span class="long"> in 12 months</span></li>
           </ul>
           <p class="picked" id="picked" aria-live="polite">You'll get emails for Epic, Steam and GOG. Click a store below to change that.</p>
           <p class="small">By signing up you agree to get these emails. Unsubscribe any time. <a href="/privacy-policy">Privacy policy</a></p>
