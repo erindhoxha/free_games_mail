@@ -414,7 +414,7 @@ const about = () => ({
         <h2>Store links</h2>
         <p>Links go straight to the game's page on Epic, Steam or GOG. Always claim games on the store itself.</p>
         <h2>Contact</h2>
-        <p>Found a mistake or a game we missed? <a href="https://www.reddit.com/user/omfgshelly/">Message us on Reddit</a>.</p>
+        <p>Found a mistake or a game we missed? Email <a href="mailto:hello@erindhoxha.dev">hello@erindhoxha.dev</a> or <a href="https://www.reddit.com/user/omfgshelly/">message us on Reddit</a>.</p>
       </section>`,
 });
 
@@ -438,7 +438,7 @@ const privacy = () => ({
           <li>Buy Me a Coffee serves its button on the home page, and Google serves the button's font.</li>
         </ul>
         <h2>Leaving and deleting your data</h2>
-        <p>Every email has an unsubscribe link. To have your address deleted or to ask what we hold, <a href="https://www.reddit.com/user/omfgshelly/">message us on Reddit</a> or use the contact address in any of the newsletter policies above.</p>
+        <p>Every email has an unsubscribe link. To have your address deleted or to ask what we hold, email <a href="mailto:hello@erindhoxha.dev">hello@erindhoxha.dev</a> or <a href="https://www.reddit.com/user/omfgshelly/">message us on Reddit</a>.</p>
       </section>`,
 });
 
