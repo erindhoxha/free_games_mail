@@ -14,15 +14,15 @@ npm run signup:dev # in a second terminal: a test signup service, so the form wo
 
 ## Signup
 
-The form posts to `worker/index.js`, a Cloudflare Worker. It adds the address to the Mailjet list of each selected store straight away (single opt-in) and sends a welcome email with an unsubscribe link. Someone who unsubscribed before isn't added back: their email has a link to rejoin. Someone already on every list gets no email. There's no database: the links carry the address and stores, signed, so changing `SIGNING_SECRET` breaks links already sent. The Mailjet list IDs are at the top of the worker.
+The form posts to `worker/index.js`, a Cloudflare Worker. It emails a link to `/confirm`, and only using that link adds the address to the Mailjet list of each selected store (double opt-in). Someone already on every list gets no email. There's no database: the links carry the address and stores, signed, so changing `SIGNING_SECRET` breaks links already sent. The Mailjet list IDs are at the top of the worker. `/unsubscribe` and `/rejoin` are for the links in welcome emails sent until December 2026, when signups were added straight away.
 
-The Epic, Steam and GOG sites use a Mailjet form, and fall back to this worker when that form is blocked (`signup.js` in their repos). The worker emails a link to that site's `/confirm` page, and only clicking it adds the address (double opt-in). There's no Turnstile check there, so it relies on a hidden field, the rate limits and a daily cap on confirmation emails per address. `STORE_SITES` in `wrangler.toml` lists the sites. `/subscribe` still accepts them too, with each site's own welcome email (`welcome-email.json`), but their forms no longer use it.
+The Epic, Steam and GOG sites use a Mailjet form, and fall back to this worker when that form is blocked (`signup.js` in their repos). It works the same way there, with a link to that site's own `/confirm` page. There's no Turnstile check on those, so they rely on a hidden field and the rate limits. Every address gets at most 3 confirmation emails a day. `STORE_SITES` in `wrangler.toml` lists the sites.
 
 To set it up (Wrangler needs Node 22):
 
 1. Verify `freegamesmail.com` as a sending domain in Mailjet and add its SPF and DKIM records.
 2. In the Cloudflare dashboard, create a Turnstile widget for `freegamesmail.com`. It gives you a site key and a secret key.
-3. From `worker/`, run `npx wrangler login`, then `npx wrangler deploy`.
+3. From `worker/`, run `npx wrangler login`, then `npx wrangler deploy`. Run that deploy again after every change to the worker: pushing only updates the site.
 4. Add the secrets with `npx wrangler secret put <NAME>`: `MJ_APIKEY_PUBLIC`, `MJ_APIKEY_PRIVATE`, `TURNSTILE_SECRET` and `SIGNING_SECRET` (any long random string, e.g. from `openssl rand -hex 32`).
 5. Put the worker's URL and the Turnstile site key in `config.js` and run `npm run build`.
 

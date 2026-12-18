@@ -1,7 +1,7 @@
 // Runs the signup service on localhost for trying the form (npm run signup:dev).
-// Mailjet and the bot check are faked: no email is sent and no list changes. The welcome
-// email is printed here instead. Sign up as returning@example.com to see what someone who
-// unsubscribed from Steam before gets.
+// Mailjet and the bot check are faked: no email is sent and no list changes. The confirmation
+// email is printed here instead. Sign up as returning@example.com to try it as someone who
+// unsubscribed from Steam before.
 import http from "node:http";
 import { webcrypto } from "node:crypto";
 
@@ -20,11 +20,8 @@ const env = {
   LIMITER: { limit: async () => ({ success: true }) },
 };
 
-// Every request the worker makes ends here, so nothing can reach Mailjet. Only the newsletter
-// sites' welcome emails are really fetched, from localhost.
-const realFetch = globalThis.fetch;
+// Every request the worker makes ends here, so nothing can reach Mailjet.
 globalThis.fetch = async (url, init) => {
-  if (url.endsWith("/welcome-email.json")) return realFetch(url, init);
   if (url.endsWith("/getcontactslists"))
     return Response.json({ Data: url.includes("returning") ? [{ ListID: 10597921, IsUnsub: true }] : [] });
   if (url.includes("/REST/message?")) return Response.json({ Data: [] });

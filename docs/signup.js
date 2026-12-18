@@ -1,4 +1,4 @@
-// The signup form on the home page and the buttons on /unsubscribe and /rejoin. All talk to worker/index.js.
+// The signup form on the home page and the buttons on /confirm, /unsubscribe and /rejoin. All talk to worker/index.js.
 (function () {
   async function send(url, data) {
     try {
@@ -69,7 +69,7 @@
     });
   }
 
-  // /unsubscribe and /rejoin, opened from the welcome email.
+  // /confirm, /unsubscribe and /rejoin, opened from our emails.
   var link = document.getElementById("link");
   if (link) {
     var linkButton = link.querySelector("button");

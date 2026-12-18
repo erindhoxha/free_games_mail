@@ -123,8 +123,9 @@ function home({ live }) {
           <noscript><p>The form needs JavaScript. You can also sign up at ${STORES.map((s) => `<a href="${s.site}">${s.mail}</a>`).join(", ")}.</p></noscript>
         </form>
         <div id="signup-done" tabindex="-1" hidden>
-          <h2>You're signed up</h2>
-          <p>New subscribers get a welcome email at <strong></strong>. If it isn't there in a few minutes, look in your spam folder. If you unsubscribed before, it has a link to rejoin.</p>
+          <h2>Almost done! Check your email.</h2>
+          <p>We've sent a confirmation link to <strong></strong>. Click it to start getting free games.</p>
+          <p class="small">Can't find it? Look in your spam folder. If you already get all the newsletters you picked, you won't get one.</p>
         </div>
       </section>
       <section class="cards" aria-label="Stores">${cards}
@@ -139,12 +140,12 @@ function home({ live }) {
         <h2>How it works</h2>
         <ol>
           <li>Pick the stores you want and enter your email.</li>
-          <li>Look for our welcome email, and move it to your inbox if it landed in spam.</li>
+          <li>Click the link in the email we send you, to confirm it's your address. Check spam if it isn't there.</li>
           <li>Get an email when that store has a free game, with a link to claim it.</li>
         </ol>
       </section>`,
     faq: [
-      ["Can I change which stores I get later?", "Yes. To drop one, use the unsubscribe link in that newsletter: the others keep coming. To add one, sign up again with that store selected."],
+      ["Can I change which stores I get later?", "Yes. To drop one, use the unsubscribe link in that newsletter: the others keep coming. To add one, sign up again with that store selected and confirm it by email."],
       ["Do I keep the games?", `Yes, if you claim them while they're free. Steam's free weekends are the exception: you can play for a few days, but the game isn't yours to keep. <a href="/free-to-keep-vs-free-weekend">What the difference means</a>.`],
       ["How many emails will I get?", "Epic sends one a week, and more during its daily holiday giveaways. Steam and GOG send one only when something is free, at most once a day each."],
       ["Does it cost anything?", "No. All three are free, and you can unsubscribe from any email."],
@@ -401,7 +402,7 @@ const privacy = () => ({
       </div>
       <section class="text">
         <h2>When you sign up</h2>
-        <p>The form sends your address and the stores you picked to a small service we run on Cloudflare. It adds you to the newsletters you picked and sends a welcome email. Mailjet stores your address with the date you signed up, and sends the emails for us. If someone else entered your address, use the unsubscribe link in that email. Each newsletter has its own policy: ${STORES.map((s) => `<a href="${s.site}/privacy-policy">${s.short}</a>`).join(", ")}.</p>
+        <p>The form sends your address and the stores you picked to a small service we run on Cloudflare. It sends you an email with a confirmation link, and adds you to the newsletters you picked once you use it. Mailjet stores your address with the date you signed up, and sends the emails for us. If someone else entered your address, ignore that email and you won't be added. Each newsletter has its own policy: ${STORES.map((s) => `<a href="${s.site}/privacy-policy">${s.short}</a>`).join(", ")}.</p>
         <h2>When you visit</h2>
         <p>This site doesn't use analytics or set its own cookies. Some parts come from other companies, which receive your IP address as they would for any web request:</p>
         <ul>
@@ -415,7 +416,8 @@ const privacy = () => ({
       </section>`,
 });
 
-// The pages behind the two links in the welcome email. A button does the work, not the visit:
+// The pages behind the link in the confirmation email, and the two in the welcome emails sent until
+// December 2026. A button does the work, not the visit:
 // mail scanners open links too.
 const linkPage = (slug, text) => () => ({
   slug, name: text.title, hidden: true, noindex: true,
@@ -436,6 +438,10 @@ const linkPage = (slug, text) => () => ({
       </div>`,
   script: SIGNUP_SCRIPT,
 });
+const confirmPage = linkPage("confirm", {
+  title: "Confirm your subscription", intro: "One click and the free games are on their way.", button: "Confirm", busy: "Confirming...",
+  done: "You're subscribed", list: "You'll get:", after: `In the meantime, see <a href="/free-games">what's free right now</a>.`,
+});
 const unsubscribePage = linkPage("unsubscribe", {
   title: "Unsubscribe", intro: "This takes you off the newsletters in your welcome email.", button: "Unsubscribe", busy: "Unsubscribing...",
   done: "You're unsubscribed", list: "You won't get these any more:", after: 'Changed your mind? <a href="/#subscribe">Sign up again</a>.',
@@ -451,6 +457,6 @@ const notFound = () => ({
   body: `<div class="intro"><h1>Page not found</h1><p>This page doesn't exist. Try <a href="/free-games">the games that are free right now</a> or <a href="/">the home page</a>.</p></div>`,
 });
 
-const PAGES = [home, freeGames, schedule, claim, weekends, compare, statistics, about, privacy, unsubscribePage, rejoinPage, notFound];
+const PAGES = [home, freeGames, schedule, claim, weekends, compare, statistics, about, privacy, confirmPage, unsubscribePage, rejoinPage, notFound];
 
 module.exports = { PAGES, DAY_MS };
