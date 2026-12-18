@@ -6,7 +6,11 @@ const fs = require("fs");
 const path = require("path");
 const { layout, urlOf } = require("./layout");
 const { PAGES, DAY_MS } = require("./pages");
+const { searchIndex } = require("./gamelist");
 const { ready } = require("./config");
+
+// Normal US prices (looked up on Steam and GOG on Dec 18, 2026) for giveaways that have none in the data.
+const PRICES = require("./prices.json");
 
 const DOCS = path.join(__dirname, "docs");
 const RAW = "https://raw.githubusercontent.com/erindhoxha";
@@ -14,6 +18,11 @@ const SOURCES = {
   epic: `${RAW}/epicfreegamesmail/master/free-games/data.json`,
   steam: `${RAW}/steamfreegamesmail/master/data/history.json`,
   gog: `${RAW}/gogfreegamesmail/master/data/history.json`,
+  // Free-to-keep games from before those repos' own checks began.
+  steamPast: `${RAW}/steamfreegamesmail/master/data/past.json`,
+  gogPast: `${RAW}/gogfreegamesmail/master/data/past.json`,
+  // Steam's older free weekends, only for the full list.
+  steamWeekends: `${RAW}/steamfreegamesmail/master/data/past-weekends.json`,
 };
 
 async function read(id) {
@@ -30,6 +39,7 @@ const fromEpic = (games, now) =>
     .filter((g) => new Date(g.free_from) <= now)
     .map((g) => ({
       store: "Epic", title: g.title, url: g.url, image: g.image, weekend: false,
+      price: (g.currency === "USD" && g.original_price) || PRICES[g.title] || null,
       until: g.free_until, from: g.free_from, to: g.free_until || g.free_from,
       live: !g.free_until || new Date(g.free_until) > now,
     }));
@@ -41,9 +51,19 @@ const fromChecks = (store, games, now) =>
     .filter((g) => g.kind !== "demo")
     .map((g) => ({
       store, title: g.title, url: g.url, image: g.image, weekend: g.kind === "weekend",
+      price: /^\$\d/.test(g.price) ? Number(g.price.replace(/[$,]/g, "")) : PRICES[g.title] || null,
       until: g.endsAt, from: g.firstSeen, to: g.lastSeen,
       live: g.lastSeen >= dayOf(now - DAY_MS) && (!g.endsAt || g.endsAt > now),
     }));
+
+// The home page's numbers and latest games: everything that was free to keep (no free weekends).
+// The value only counts games we have a normal price for, so it's a minimum.
+function giveaways(games, now) {
+  const keep = games.filter((g) => !g.weekend).sort((a, b) => b.from.localeCompare(a.from) || a.title.localeCompare(b.title));
+  const year = keep.filter((g) => g.from >= dayOf(now - 365 * DAY_MS));
+  const latest = (store) => keep.filter((g) => g.store === store && g.image).slice(0, 4);
+  return { count: year.length, value: year.reduce((sum, g) => sum + (g.price || 0), 0), latest };
+}
 
 function epicStats(epic, now) {
   const thisYear = new Date(now).getUTCFullYear();
@@ -84,23 +104,23 @@ function lastHoliday(epic, now) {
 async function main() {
   if (!ready && process.env.CI) throw new Error("config.js still has the localhost signup settings");
   const now = Date.now();
-  const [epicRaw, steamRaw, gogRaw] = await Promise.all([read("epic"), read("steam"), read("gog")]);
+  const [epicRaw, steamRaw, gogRaw, steamPast, gogPast, steamWeekends] = await Promise.all(["epic", "steam", "gog", "steamPast", "gogPast", "steamWeekends"].map(read));
   const epic = fromEpic(epicRaw, now);
-  const steam = fromChecks("Steam", steamRaw, now);
-  const gog = fromChecks("GOG", gogRaw, now);
+  const steam = fromChecks("Steam", [...steamRaw, ...steamPast], now);
+  const gog = fromChecks("GOG", [...gogRaw, ...gogPast], now);
 
   const liveOf = (games) => games.filter((g) => g.live).sort((a, b) => a.weekend - b.weekend);
-  const since = dayOf(now - 30 * DAY_MS);
   const data = {
     live: { epic: liveOf(epic), steam: liveOf(steam), gog: liveOf(gog) },
-    ended: [...epic, ...steam, ...gog].filter((g) => !g.live && g.to >= since).sort((a, b) => b.to.localeCompare(a.to)),
+    all: [...epic, ...steam, ...fromChecks("Steam", steamWeekends, now), ...gog],
     stats: epicStats(epic, now),
+    given: giveaways([...epic, ...steam, ...gog], now),
     holiday: lastHoliday(epic, now),
   };
 
   // For the sitemap: the pages that list games last changed when the newest game appeared.
   const newest = [...epic, ...steam, ...gog].map((g) => g.from.slice(0, 10)).sort().pop();
-  const pages = PAGES.map((page) => page(data));
+  const pages = PAGES.flatMap((page) => page(data));
   const listed = pages.filter((p) => !p.noindex);
   const files = pages.map((p) => [`${p.slug || "index"}.html`, layout(p, pages)]);
   files.push(["sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
@@ -108,13 +128,14 @@ async function main() {
 ${listed.map((p) => `  <url><loc>${urlOf(p)}</loc>${["", "free-games"].includes(p.slug) ? `<lastmod>${newest}</lastmod>` : ""}</url>`).join("\n")}
 </urlset>
 `]);
+  files.push(["games-index.json", searchIndex(data.all)]);
   files.push(["llms.txt", `# Free Games Mail
 
 > Free email newsletters for the paid games that Epic, Steam and GOG give away, and a list of what's free right now. Pick one store or all three.
 
 ## Pages
 
-${listed.map((p) => `- [${p.name}](${urlOf(p)}): ${p.description}`).join("\n")}
+${listed.filter((p) => !p.year).map((p) => `- [${p.name}](${urlOf(p)}): ${p.description}`).join("\n")}
 
 ## Newsletters
 

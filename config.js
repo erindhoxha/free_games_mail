@@ -6,6 +6,9 @@ const TEST_KEY = "1x00000000000000000000AA"; // Cloudflare's always-passes test 
 const SIGNUP_API = "https://freegamesmail-signup.erindhoxha.workers.dev";
 const TURNSTILE_SITE_KEY = "0x4AAAAAAGt6dxliX4mhqfJC";
 
+// Shown on the home page: the three Mailjet lists plus the other places people follow us. Updated by hand.
+const SUBSCRIBERS = "2K+";
+
 const ready = SIGNUP_API !== LOCAL_API && TURNSTILE_SITE_KEY !== TEST_KEY;
 
-module.exports = { SIGNUP_API, TURNSTILE_SITE_KEY, ready };
+module.exports = { SIGNUP_API, TURNSTILE_SITE_KEY, SUBSCRIBERS, ready };

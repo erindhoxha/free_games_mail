@@ -28,14 +28,31 @@
   var form = document.getElementById("signup-form");
   if (form) {
     var status = form.querySelector("[role=status]");
+
+    // Links to /#email put the cursor in the email box. Most browsers do that themselves; this is for the
+    // rest, and for older links to /#subscribe. It waits for the page, which would take the cursor back.
+    if (/^#(email|subscribe)$/.test(location.hash)) {
+      var focusEmail = function () { setTimeout(function () { form.querySelector("#email").focus({ preventScroll: true }); }, 0); };
+      if (document.readyState === "complete") focusEmail();
+      else window.addEventListener("load", focusEmail);
+    }
     var button = form.querySelector("button");
     var boxes = Array.from(document.querySelectorAll("[name=store]"));
+    var email = form.querySelector("#email");
+    var placeholder = email.placeholder;
+    var busy = false;
+    // Says which emails you'll get. With no store selected, the form is off until you select one.
     var showPicked = function () {
       var names = boxes.filter(function (box) { return box.checked; }).map(function (box) { return box.dataset.name; });
       var list = names.length > 1 ? names.slice(0, -1).join(", ") + " and " + names[names.length - 1] : names[0];
-      document.getElementById("picked").textContent = names.length
+      var picked = document.getElementById("picked");
+      email.disabled = !names.length;
+      email.placeholder = names.length ? placeholder : "Select a store first";
+      button.disabled = busy || !names.length;
+      picked.classList.toggle("warn", !names.length);
+      picked.textContent = names.length
         ? "You'll get emails for " + list + ". Click a store below to change that."
-        : "No stores selected. Click at least one below.";
+        : "Select at least one store below to sign up.";
       status.textContent = "";
     };
     boxes.forEach(function (box) { box.addEventListener("change", showPicked); });
@@ -52,9 +69,12 @@
           ? "The spam check is still running. Try again in a few seconds."
           : "The spam check didn't load, probably because of an ad blocker. Turn it off for this site and reload.");
       var endBusy = showBusy(button, "Signing up...");
+      busy = true;
       status.textContent = "";
       var result = await send(form.action, { email: data.get("email"), stores: stores, turnstile: turnstile });
       endBusy();
+      busy = false;
+      showPicked();
       if (result.ok) {
         var done = document.getElementById("signup-done");
         done.querySelector("strong").textContent = data.get("email");

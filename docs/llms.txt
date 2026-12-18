@@ -5,7 +5,7 @@
 ## Pages
 
 - [Home](https://freegamesmail.com/): See which games are free on Epic, Steam and GOG right now, and get an email when new ones drop. Pick one store or all three. Free, no spam.
-- [Free PC games right now](https://freegamesmail.com/free-games): Every paid PC game that's free right now on the Epic Games Store, Steam and GOG, plus the giveaways and free weekends that ended recently.
+- [Free PC games right now](https://freegamesmail.com/free-games): Every paid PC game that's free right now on the Epic Games Store, Steam and GOG, plus every past giveaway by year and platform.
 - [When games go free](https://freegamesmail.com/when-are-games-free): Epic gives away games every Thursday at 11 AM Eastern. Steam and GOG have no fixed day. Here's when to look, and how long you get to claim each one.
 - [How to claim free games](https://freegamesmail.com/how-to-claim-free-games): Step by step: how to add a free game to your Epic, Steam or GOG library before the offer ends. You don't need to install it to keep it.
 - [Free to keep or free weekend?](https://freegamesmail.com/free-to-keep-vs-free-weekend): A free-to-keep game stays in your library for good. A free weekend lets you play for a few days. How to tell which one you're looking at on Steam.
