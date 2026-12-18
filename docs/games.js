@@ -56,6 +56,9 @@
       img.src = g.p;
       thumb.appendChild(img);
     }
+    var initial = el("b", "", (g.t.match(/[A-Za-z0-9]/) || ["?"])[0].toUpperCase());
+    initial.setAttribute("aria-hidden", "true");
+    thumb.appendChild(initial);
     about.appendChild(el("strong", "", g.t));
     about.appendChild(el("small", "", g.i));
     on.dataset.on = g.s;

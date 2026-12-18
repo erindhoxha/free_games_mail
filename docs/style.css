@@ -152,7 +152,8 @@ input:focus-visible, button:focus-visible { outline: 2px solid #6ea8ff; outline-
 .month ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: -1px; list-style: none; }
 .month li { border-top: 1px solid rgba(255, 255, 255, 0.06); }
 .month li > * { display: flex; align-items: center; gap: 14px; height: 100%; padding: 10px 16px; color: inherit; text-decoration: none; transition: background-color 0.15s; }
-.month .thumb { width: 96px; height: 45px; }
+.month .thumb { position: relative; display: grid; place-items: center; width: 96px; height: 45px; color: #98a4b6; }
+.month .thumb img { position: absolute; inset: 0; }
 .about { flex: 1; min-width: 0; }
 .about strong, .about small { display: block; }
 .about strong { line-height: 1.35; overflow-wrap: anywhere; transition: color 0.15s; }

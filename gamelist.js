@@ -33,9 +33,12 @@ function dates(g) {
 }
 const info = (g) => [dates(g), g.weekend ? "Free weekend" : "", !g.weekend && g.price ? `normally $${g.price.toFixed(2)}` : ""].filter(Boolean).join(" · ");
 
+// Behind the picture, for games that have none.
+const initial = (title) => `<b aria-hidden="true">${esc((title.match(/[A-Za-z0-9]/) || ["?"])[0].toUpperCase())}</b>`;
+
 // docs/games.js makes the same row for search results.
 const row = (g) => {
-  const inner = `<span class="thumb">${g.image ? `<img src="${esc(thumb(g.image))}" alt="" loading="lazy" onerror="this.remove()" />` : ""}</span><span class="about"><strong>${esc(g.title)}${g.live ? ' <em class="now">Free now</em>' : ""}</strong><small>${esc(info(g))}</small></span><span class="on" data-on="${g.store}">${g.store}</span>`;
+  const inner = `<span class="thumb">${g.image ? `<img src="${esc(thumb(g.image))}" alt="" loading="lazy" onerror="this.remove()" />` : ""}${initial(g.title)}</span><span class="about"><strong>${esc(g.title)}${g.live ? ' <em class="now">Free now</em>' : ""}</strong><small>${esc(info(g))}</small></span><span class="on" data-on="${g.store}">${g.store}</span>`;
   return `
               <li data-store="${g.store}"${g.weekend ? " data-weekend" : ""}>${g.url ? `<a href="${esc(g.url)}" target="_blank" rel="noopener">${inner}</a>` : `<div>${inner}</div>`}</li>`;
 };
